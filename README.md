@@ -44,6 +44,11 @@ newsletter digest. PigeonOps deliberately does none of that.
 - **Safety rails** — untrusted email handling, drafts only, suggest-only edits to research
   files, synthetic examples only, and a pre-commit guard against private data.
 
+![Example daily email draft rendered from examples/email-2026-01-15.html](docs/images/draft-email.png)
+
+*Synthetic example of the daily email draft generated in the draft mailbox (rendered from
+[`examples/email-2026-01-15.html`](examples/email-2026-01-15.html)).*
+
 ## Quickstart
 
 Requires Python 3.11+, Git, and an AI agent runtime with a Gmail MCP connection
