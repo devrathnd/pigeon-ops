@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = REPO_ROOT / "scripts" / "guard-no-private-data.sh"
@@ -27,6 +30,7 @@ def run_guard(repo: Path) -> subprocess.CompletedProcess[str]:
     )
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="guard hook is a bash script")
 def test_guard_rejects_private_paths_and_allows_examples(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()

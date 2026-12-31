@@ -10,23 +10,30 @@ FORBIDDEN='(^|/)(\.env|opencode\.jsonc)(\.|$)|(^|/)(data|secrets|credentials)(/|
 # Synthetic fixtures and examples are allowed.
 ALLOW='^(tests/fixtures|docs/examples|examples)/'
 
-# Pre-commit passes filenames as args; with no args fall back to staged files.
-if (( $# > 0 )); then
-  files=("$@")
-else
-  mapfile -t files < <(git diff --cached --name-only --diff-filter=ACR)
-fi
-
 status=0
-for f in "${files[@]}"; do
-  [[ -z "$f" ]] && continue
-  if [[ "$f" =~ $ALLOW ]]; then continue; fi
+
+check_file() {
+  local f="$1"
+  [[ -z "$f" ]] && return 0
+  if [[ "$f" =~ $ALLOW ]]; then return 0; fi
   if [[ "$f" =~ $FORBIDDEN ]]; then
     echo "guard-no-private-data: refusing '$f' — looks like private data."
     echo "  If this is a synthetic file, move it under tests/fixtures/ or examples/,"
     echo "  or edit scripts/guard-no-private-data.sh."
-    status=1
+    return 1
   fi
-done
+  return 0
+}
+
+# Pre-commit passes filenames as args; with no args fall back to staged files.
+if (( $# > 0 )); then
+  for f in "$@"; do
+    check_file "$f" || status=1
+  done
+else
+  while IFS= read -r f; do
+    check_file "$f" || status=1
+  done < <(git diff --cached --name-only --diff-filter=ACR)
+fi
 
 exit "$status"

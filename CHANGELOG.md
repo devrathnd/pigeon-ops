@@ -26,4 +26,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   source-id todo status preservation + atomic writes, and guard support for filename
   arguments (run in CI with gitleaks).
 
+### Fixed
+
+- Guard script now works with macOS bash 3.2 (no `mapfile`); guard test skips on Windows.
+- Scorecard workflow pinned to an existing scorecard-action release (`v2.6.0`).
+
 [Unreleased]: https://github.com/devrathnd/pigeon-ops/compare/HEAD
