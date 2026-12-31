@@ -33,5 +33,4 @@ repos:
         name: guard private data (workspace data, secrets, credentials)
         entry: bash scripts/guard-no-private-data.sh
         language: system
-        pass_filenames: false
         always_run: true

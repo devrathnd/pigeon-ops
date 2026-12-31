@@ -25,7 +25,9 @@ backfill test data, write a synthetic fixture under `tests/fixtures/` or `exampl
    digests, `research-brief-*` files, `data/`, `.obsidian/` and credential files. Synthetic
    fixtures under `tests/fixtures/`, `docs/examples/` and `examples/` are allowed.
 3. **gitleaks** runs in pre-commit and recent versions catch committed secrets.
-4. **MCP/OAuth configs** live outside the repo or are gitignored; never paste client
+4. **CI** runs the private-data guard over every tracked file and runs gitleaks, so a
+   bypassed or missing local hook still fails the pull request.
+5. **MCP/OAuth configs** live outside the repo or are gitignored; never paste client
    secrets into prompts, issues or docs.
 
 Run the checks locally before committing:

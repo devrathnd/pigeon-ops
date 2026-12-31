@@ -61,6 +61,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     days: dict[str, Any] = data.get("days", {})
     if args.prev and args.cur:
         prev_date, cur_date = args.prev, args.cur
+        missing = [d for d in (prev_date, cur_date) if d not in days]
+        if missing:
+            earlier = [d for d in sorted(days) if d < cur_date]
+            hint = f"latest earlier snapshot: {earlier[-1]}" if earlier else "no earlier snapshot"
+            print(
+                f"error: no snapshot for {', '.join(missing)} ({hint})",
+                file=sys.stderr,
+            )
+            return 1
     else:
         dates = sorted(days)
         if len(dates) < 2:
@@ -68,8 +77,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         prev_date, cur_date = dates[-2], dates[-1]
 
-    prev = days.get(prev_date, {})
-    cur = days.get(cur_date, {})
+    prev = days[prev_date]
+    cur = days[cur_date]
     print(f"Snapshot diff: {prev_date} -> {cur_date}")
     summary: list[tuple[str, str, str, str]] = []
     for kind, fields in FIELDS.items():

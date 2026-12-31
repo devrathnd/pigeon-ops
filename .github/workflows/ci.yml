@@ -45,6 +45,12 @@ jobs:
       - name: Type-check (mypy)
         run: uv run mypy
 
+      - name: Guards (private data + secrets)
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: |
+          git ls-files -z | xargs -0 bash scripts/guard-no-private-data.sh
+          uv run pre-commit run gitleaks --all-files
+
       - name: Tests
         run: uv run pytest --cov --cov-report=term-missing --cov-report=xml
 

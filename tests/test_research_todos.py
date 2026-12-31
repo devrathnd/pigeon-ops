@@ -42,6 +42,25 @@ def test_collects_todos_and_preserves_status(tmp_path: Path) -> None:
     assert (ws / "research" / "daily" / "research-todos.md").read_text(encoding="utf-8") == out
     assert "2 todos (1 open)" in second.stdout
 
+    # Status is keyed by source item, so a wording edit keeps done/dropped status.
+    brief = ws / "research" / "daily" / "research-brief-2026-01-15.md"
+    brief.write_text(
+        brief.read_text(encoding="utf-8").replace(
+            "Call two example distributors to confirm lead times and ask whether they buy "
+            "fasteners locally; log findings in `prospects.md`.",
+            "Call two example distributors and log lead times in `prospects.md`.",
+        ),
+        encoding="utf-8",
+    )
+    third = run_todos(ws)
+    assert third.returncode == 0, third.stderr
+    out3 = (ws / "research" / "daily" / "research-todos.md").read_text(encoding="utf-8")
+    assert (
+        "| done | Call two example distributors and log lead times in `prospects.md`. | "
+        "research-brief-2026-01-15.md#item-1 | 2026-01-15 |"
+    ) in out3
+    assert not (ws / "research" / "daily" / "research-todos.md.tmp").exists()
+
 
 def test_missing_daily_dir_errors(tmp_path: Path) -> None:
     result = run_todos(tmp_path)

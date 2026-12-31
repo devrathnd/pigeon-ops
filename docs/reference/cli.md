@@ -69,11 +69,13 @@ Idempotent: re-running refreshes rows from briefs while preserving existing `ope
 
 ## `scripts/guard-no-private-data.sh`
 
-Pre-commit hook for the public kit only (not copied into workspaces by init). Reads staged
-paths with `git diff --cached --name-only` and exits `1` if a path looks like private data,
-secrets or generated workspace files; synthetic paths under `tests/fixtures/`,
-`docs/examples/` and `examples/` are allowed. Run it directly with
-`bash scripts/guard-no-private-data.sh` or via `uv run pre-commit run --all-files`.
+Pre-commit hook for the public kit only (not copied into workspaces by init). Checks the
+filenames passed by pre-commit (or, with no arguments, staged paths from
+`git diff --cached --name-only`) and exits `1` if a path looks like private data, secrets or
+generated workspace files; synthetic paths under `tests/fixtures/`, `docs/examples/` and
+`examples/` are allowed. CI also runs it on every tracked file together with gitleaks. Run
+it manually with `bash scripts/guard-no-private-data.sh <files...>` or via
+`uv run pre-commit run --all-files`.
 
 ## Doctor / development commands
 

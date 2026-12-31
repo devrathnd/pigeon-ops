@@ -21,5 +21,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   workflows.
 - Project scaffold from the `oss-python` template, reshaped for a prompt/workspace kit
   (dev tooling only, no published package).
+- Ported latest generic prompt/helper updates: on-demand `viewUrl` fetch + link-cache
+  pruning, stable row ids for `UPDATED` pills, loud failure for missing snapshot dates,
+  source-id todo status preservation + atomic writes, and guard support for filename
+  arguments (run in CI with gitleaks).
 
 [Unreleased]: https://github.com/devrathnd/pigeon-ops/compare/HEAD

@@ -75,7 +75,10 @@ enquiry/order, it becomes normal day-to-day ops and enters the digest.
      arrived on an existing thread, process that thread again.**
    - **Keep each thread's `viewUrl`** (comes with every search result) —
      it is the human "open in Gmail" link for the email; cache
-     `{threadId: viewUrl}` in `state.json` → `thread_links`.
+     `{threadId: viewUrl}` in `state.json` → `thread_links`. If an email row
+     links a thread that is not in the cache (e.g. an older carry-over), fetch
+     its `viewUrl` once via `get_thread` and cache it — never guess the URL
+     from the thread id (threads with drafts use a different link form).
    - Sequential calls only — never parallel bursts (HTTP 429). On 429: stop
      the batch, note it, resume with the remainder after a pause.
 4. **Triage before fetching** — classify from list data (sender / subject /
@@ -129,7 +132,8 @@ enquiry/order, it becomes normal day-to-day ops and enters the digest.
       - `recent_threads` = `{threadId: latest message timestamp}` for threads
         processed in the last `DEDUPE_LOOKBACK_DAYS` days (keep existing entries,
         update the value where a newer message was processed, prune older entries)
-      - `thread_links` = cached `{threadId: viewUrl}`
+      - `thread_links` = cached `{threadId: viewUrl}`; prune entries not
+        referenced by any email row or carry-over in the last 5 digest files
     - On a multi-day catch-up, each completed day is durable before the next
       day is scanned; never wait until the whole run ends to save progress.
     - Set `covers_until` to `now` (__TIMEZONE__) only after the final (current) day
@@ -492,6 +496,7 @@ directly after the customer/company name in the table cell (HTML), and as
 
 Rules:
 - Snapshot file: `research/daily/email_items.json` (schema `digest-items-v1`), keyed by date `YYYY-MM-DD`, each day with `actions` / `waiting` / `money` arrays. Every row has a stable `id` reused across days.
+- **`id` stability:** reuse the previous day's exact `id` for the same underlying event even when its action text, deadline, waiting text or next action changes — that change is exactly what produces `UPDATED`. Never rename a slug because the wording changed (e.g. `act:acme-revised-quote` stays the same id when "Send quote" becomes "Send revised quote" — one row, not a NEW one). Mint a new `id` only for a genuinely new event; a row moving between kinds (e.g. waiting → action) is reported as NEW in the new kind by design.
 - Before rendering, write today's rows into the snapshot and run
   `python3 scripts/digest_marks.py <prev-date> <today>` (or no args for the two latest dates) to get NEW/UPDATED/REMOVED.
 - Counted fields for UPDATED — actions: `action`, `deadline`; waiting: `waiting_for`, `next_follow_up`; money: `group`, `amount`, `reference`, `next_action` (ignore `(§N)` suffix).

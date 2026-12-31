@@ -51,3 +51,18 @@ def test_marks_missing_snapshot(tmp_path: Path) -> None:
     result = run_marks(tmp_path)
     assert result.returncode == 1
     assert "snapshot file not found" in result.stderr
+
+
+def test_marks_missing_date_fails_loudly(tmp_path: Path) -> None:
+    snap = tmp_path / "research" / "daily" / "email_items.json"
+    snap.parent.mkdir(parents=True)
+    shutil.copy2(FIXTURE, snap)
+
+    result = run_marks(tmp_path, "2026-01-12", "2026-01-13")
+    assert result.returncode == 1
+    assert "no snapshot for 2026-01-12, 2026-01-13" in result.stderr
+    assert "no earlier snapshot" in result.stderr
+
+    result = run_marks(tmp_path, "2026-01-14", "2026-01-20")
+    assert result.returncode == 1
+    assert "latest earlier snapshot: 2026-01-15" in result.stderr

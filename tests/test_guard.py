@@ -51,6 +51,18 @@ def test_guard_rejects_private_paths_and_allows_examples(tmp_path: Path) -> None
     for rel in bad:
         assert rel in refused.stdout
 
+    # Direct filename arguments (how pre-commit invokes the hook) behave the same.
+    direct = subprocess.run(
+        ["bash", str(SCRIPT), *bad],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert direct.returncode == 1
+    for rel in bad:
+        assert rel in direct.stdout
+
     good_repo = tmp_path / "good"
     good_repo.mkdir()
     assert git(good_repo, "init", "-q").returncode == 0
