@@ -1,0 +1,38 @@
+name: Setup help
+description: Ask for help getting the project running. Never include personal data.
+labels: ["question"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to set up?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: Commands you ran and the (sanitised) output.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system and Python version.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        Please read the setup guide in `docs/tutorial.md` first. For security problems
+        use private vulnerability reporting instead of an issue (see SECURITY.md).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed all personal data, tokens and real data files from this report.
+          required: true
+        - label: This is not a security vulnerability (those go through private reporting).
+          required: true

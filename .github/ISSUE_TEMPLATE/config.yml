@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/devrathnd/pigeon-ops/discussions
+    about: Ask questions, share setups and discuss ideas here.
+  - name: Report a security vulnerability (private)
+    url: https://github.com/devrathnd/pigeon-ops/security/advisories/new
+    about: Please report security problems privately, never in a public issue.

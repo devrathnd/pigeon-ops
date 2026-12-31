@@ -1,0 +1,97 @@
+# OpenSSF Security Insights (https://security-insights.openssf.org/) — machine-readable
+# summary of this project's security practices. Keep it current; the Scorecard and
+# OSPS Baseline scanners read it.
+header:
+  schema-version: 2.2.0
+  last-updated: "2026-12-31"
+  last-reviewed: "2026-12-31"
+  url: "https://github.com/devrathnd/pigeon-ops/blob/main/security-insights.yml"
+  comment: |
+    Single-repository project: this file holds both the project and the repository section.
+
+project:
+  name: pigeon-ops
+  homepage: https://github.com/devrathnd/pigeon-ops
+  roadmap: "https://github.com/devrathnd/pigeon-ops/blob/main/docs/explanation/roadmap.md"
+  administrators:
+    - name: Devrath N D
+      email: devrathnd@users.noreply.github.com
+      primary: true
+  documentation:
+    quickstart-guide: "https://github.com/devrathnd/pigeon-ops/blob/main/docs/tutorial.md"
+    code-of-conduct: "https://github.com/devrathnd/pigeon-ops/blob/main/CODE_OF_CONDUCT.md"
+    ai-contribution-policy: "https://github.com/devrathnd/pigeon-ops/blob/main/CONTRIBUTING.md#policy-on-ai-assisted-contributions"
+    release-process: "https://github.com/devrathnd/pigeon-ops/blob/main/docs/how-to/release.md"
+  repositories:
+    - name: pigeon-ops
+      url: "https://github.com/devrathnd/pigeon-ops"
+      comment: |
+        The only repository of the project.
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    policy: "https://github.com/devrathnd/pigeon-ops/blob/main/SECURITY.md"
+    in-scope:
+      - leakage of personal data or credentials through the repository, logs or reports
+      - token or credential handling
+      - path handling outside the project's data directory
+      - vulnerable dependencies that affect this project
+    out-of-scope:
+      - compromise of the user's machine, operating system or accounts
+      - issues requiring existing write access to the repository
+    comment: |
+      Reports go through GitHub private vulnerability reporting (Security tab).
+
+repository:
+  url: "https://github.com/devrathnd/pigeon-ops"
+  status: active
+  bug-fixes-only: false
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  no-third-party-packages: false
+  core-team:
+    - name: Devrath N D
+      email: devrathnd@users.noreply.github.com
+      primary: true
+  documentation:
+    contributing-guide: "https://github.com/devrathnd/pigeon-ops/blob/main/CONTRIBUTING.md"
+    review-policy: "https://github.com/devrathnd/pigeon-ops/blob/main/docs/how-to/maintain.md#review-policy"
+    security-policy: "https://github.com/devrathnd/pigeon-ops/blob/main/SECURITY.md"
+    governance: "https://github.com/devrathnd/pigeon-ops/blob/main/docs/how-to/maintain.md"
+    dependency-management-policy: "https://github.com/devrathnd/pigeon-ops/blob/main/docs/how-to/maintain.md#dependencies"
+  license:
+    url: "https://github.com/devrathnd/pigeon-ops/blob/main/LICENSE"
+    expression: Apache-2.0
+  release:
+    changelog: "https://github.com/devrathnd/pigeon-ops/blob/main/CHANGELOG.md"
+    automated-pipeline: true
+    distribution-points:
+      - uri: "https://github.com/devrathnd/pigeon-ops/releases"
+        comment: GitHub releases
+      - uri: "pkg:pypi/pigeon-ops"
+        comment: PyPI package (once published)
+  security:
+    assessments:
+      self:
+        comment: |
+          Threat model maintained in docs/explanation/threat-model.md; reviewed every release.
+    champions:
+      - name: Devrath N D
+        email: devrathnd@users.noreply.github.com
+        primary: true
+    tools:
+      - name: Dependabot
+        type: SCA
+        rulesets: [default]
+        integration: { adhoc: false, ci: false, release: false }
+        results: {}
+      - name: gitleaks
+        type: secret
+        rulesets: [default]
+        integration: { adhoc: true, ci: false, release: false }
+        results: {}
+      - name: ruff
+        type: SAST
+        rulesets: [default]
+        integration: { adhoc: true, ci: true, release: false }
+        results: {}

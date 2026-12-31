@@ -1,0 +1,8 @@
+# Default owner for everything in the repository.
+* @devrathnd
+
+# Security-sensitive files need the maintainer's review.
+/.github/workflows/ @devrathnd
+/SECURITY.md @devrathnd
+/security-insights.yml @devrathnd
+/scripts/guard-no-private-data.sh @devrathnd

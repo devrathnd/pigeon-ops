@@ -1,0 +1,57 @@
+name: Bug report
+description: Something does not work as documented. Please remove all personal data first.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Do not paste personal health or financial data, real
+        exports, names, email addresses, tokens or API responses.** Use synthetic values
+        and trim logs to the relevant lines.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `...`
+        2. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `--version` (or the git commit).
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, Python version, terminal.
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs (sanitised)
+      description: Error message or traceback with personal data removed.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed all personal data, tokens and real data files from this report.
+          required: true
+        - label: I searched existing issues and discussions for this problem.
+          required: true
