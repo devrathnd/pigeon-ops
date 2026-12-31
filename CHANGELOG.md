@@ -17,8 +17,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   collector).
 - Docs: tutorial, how-to guides (Gmail MCP, automation, customisation, privacy, keeping
   the kit updated), reference, architecture, threat model, prior art and ADR.
-- Synthetic examples and pytest suite; pre-commit guard + gitleaks; CI and Scorecard
-  workflows.
+- Synthetic examples (digest, email draft screenshot, research brief) and pytest suite;
+  pre-commit guard + gitleaks; CI and Scorecard workflows.
 - Project scaffold from the `oss-python` template, reshaped for a prompt/workspace kit
   (dev tooling only, no published package).
 - Ported latest generic prompt/helper updates: on-demand `viewUrl` fetch + link-cache
