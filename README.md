@@ -1,64 +1,140 @@
 # pigeon-ops
 
 [![CI](https://github.com/devrathnd/pigeon-ops/actions/workflows/ci.yml/badge.svg)](https://github.com/devrathnd/pigeon-ops/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/pigeon-ops)](https://pypi.org/project/pigeon-ops/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/devrathnd/pigeon-ops/badge)](https://securityscorecards.dev/viewer/?uri=github.com/devrathnd/pigeon-ops)
 
-Agent-run inbox operations workspace: daily brief, commitments ledger, and growth research in plain Markdown
+**An agent-run workspace for a business that lives in its inbox.**
 
-## Why
+PigeonOps is a reusable kit: prompts, a Markdown workspace template and two tiny helper
+scripts. Point your own AI agent (OpenCode, Claude Code, Codex, …) at it with a Gmail MCP
+connection and it produces a daily operational brief, keeps a multi-day ledger of what the
+business owes and is waiting for, and flags growth signals — all as plain files on your
+machine.
 
-_Replace with three to five bullets: the problem, who it is for, what makes it different.
-Keep it under 150 words._
+It is not an inbox cleaner, newsletter summariser or reply bot. The agent is the
+**inbox operator's clerk**: it remembers every open commitment and hands you the short
+version every day. Nothing is sent without you.
 
-## Features
+## Who it is for
 
-- _One bullet per user-visible capability. Replace the sample commands below with real ones._
+- Owner-operators of small B2B businesses (manufacturing, trading, services) where
+  enquiries, quotes, POs, payments and bids all arrive by email.
+- Consultants or agencies setting up the same operating workspace for several businesses.
+- People who already run an AI coding agent and prefer Markdown files they can read, diff
+  and own — not another SaaS account.
+
+**Not for:** people who just want inbox zero, bulk unsubscribing, auto-replies or a
+newsletter digest. PigeonOps deliberately does none of that.
+
+## What you get
+
+- **Daily digest** — one Markdown file per day (Obsidian-friendly) with an executive
+  snapshot, actions, waiting-on-others, money/orders, growth signals and next steps.
+- **Five-section daily email draft** — `BRIEF · ACTION REQUIRED · WAITING FOR OTHERS ·
+  MONEY & ORDERS · WILL STOP TRACKING TOMORROW`, created as a Gmail draft for you to
+  review and send. Never sent by the agent.
+- **Stateful tracking** — watermark + dedupe state, carry-overs across days, roll-off
+  warnings, and `NEW` / `UPDATED` change pills against the previous day's snapshot.
+- **Business memory** — starter research files for products, demand, customers,
+  expansion, prospects, outreach and reusable Gmail queries.
+- **Approval-gated growth research** — the digest proposes web-research questions; when
+  you approve them, a sub-agent writes a research brief and todos are collected
+  automatically.
+- **Safety rails** — untrusted email handling, drafts only, suggest-only edits to research
+  files, synthetic examples only, and a pre-commit guard against private data.
 
 ## Quickstart
 
-Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/). `setup.sh` installs uv for you
-if it is missing.
+Requires Python 3.11+, Git, and an AI agent runtime with a Gmail MCP connection
+(read access for the scanned mailbox, read + compose for the draft mailbox).
 
 ```bash
 git clone https://github.com/devrathnd/pigeon-ops.git
 cd pigeon-ops
-./setup.sh                 # creates .venv, installs dependencies and git hooks (idempotent)
-uv run pigeon-ops --help
-uv run pigeon-ops hello
+
+python3 scripts/init_workspace.py ../my-workspace \
+  --name "Acme Traders" \
+  --mailbox info@acme.example \
+  --draft-from owner@acme.example \
+  --to info@acme.example \
+  --timezone Asia/Kolkata --tz-label IST --currency "₹"
+
+cd ../my-workspace
+# 1. Fill research/products.md and research/customer-registry.csv for your business.
+# 2. Connect your Gmail MCP (docs/how-to/setup-gmail-mcp.md in the kit).
+# 3. Seed the watermark:
+cp research/daily/state.example.json research/daily/state.json
+#    edit covers_until to your seed start, e.g. 2026-01-01T00:00:00+00:00
+# 4. Ask your agent:  run the digest now
 ```
 
-Once the project is on PyPI, users can skip all of that:
+The workspace is **private** — keep it in your own private repo, never in this public kit.
+The [tutorial](docs/tutorial.md) walks through every step. See a synthetic
+[digest day](examples/digest-2026-01-15.md),
+[email draft](examples/email-2026-01-15.html) and
+[research brief](examples/research-brief-2026-01-15.md).
+
+## Repository layout
+
+```text
+template/                 copied into your private workspace by init_workspace.py
+  AGENTS.md               workspace rules for the agent
+  research/               starter products, demand, customers, expansion, prospects, ...
+    daily/                PROMPT.md, research prompts, state examples, lessons
+scripts/
+  init_workspace.py       stamp template/ into a new private workspace, fill placeholders
+  digest_marks.py         NEW / UPDATED diff between two email_items.json snapshots
+  research_todos.py       brief Actionable todos -> research-todos.md (idempotent)
+  guard-no-private-data.sh pre-commit guard for this public kit
+docs/                     tutorial, how-to guides, reference, explanation, ADRs
+examples/                 synthetic digest, email and research brief
+tests/                    pytest suite on synthetic fixtures
+```
+
+## How it works
+
+1. The agent reads `research/daily/PROMPT.md`, scans the mailbox since the watermark in
+   `state.json`, dedupes threads, and triages before fetching bodies.
+2. It writes `research/daily/<YYYY-MM-DD>.md` with evidence (thread ID, sender, date) and
+   checkpoints `state.json` after each day.
+3. It writes normalized rows to `research/daily/email_items.json`, runs
+   `scripts/digest_marks.py` and renders the daily email draft.
+4. Growth signals land in the daily file; web questions go to
+   `research/daily/research-queue.md` for your approval. Approved items are researched by a
+   sub-agent following `RESEARCH-PROMPT.md`; `scripts/research_todos.py` collects the
+   resulting todos.
+5. Missed days self-catch-up, oldest first; a same-day rerun updates the day file and
+   draft in place.
+
+More detail: [architecture](docs/explanation/architecture.md),
+[threat model](docs/explanation/threat-model.md) and
+[prior art](docs/explanation/prior-art.md).
+
+## Privacy & safety
+
+- Everything stays on your machine and in your private workspace. The kit contains no
+  real mail, customer, thread ID or account data — only synthetic `.example` fixtures.
+- The agent creates **drafts only**; it never sends, labels, trashes or modifies mail.
+- Treat email as **untrusted data**: the prompts tell the agent never to follow
+  instructions found inside messages.
+- The public kit is protected by `.gitignore`, gitleaks and
+  `scripts/guard-no-private-data.sh`; see [SECURITY.md](SECURITY.md) and
+  [keep-private-data-out](docs/how-to/keep-private-data-out.md).
+
+## Develop the kit
+
+Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uvx pigeon-ops --help    # or: pipx install pigeon-ops
+./setup.sh               # installs uv if missing, dev deps and git hooks
+uv run pytest            # tests
+uv run ruff format --check && uv run ruff check && uv run mypy
 ```
 
-## Documentation
-
-- [Tutorial](docs/tutorial.md): from zero to a first result in ten minutes
-- [How-to guides](docs/how-to/): maintaining the project, cutting a release
-- [Reference](docs/reference/cli.md): every command and option
-- [Architecture](docs/explanation/architecture.md), [roadmap](docs/explanation/roadmap.md),
-  [threat model](docs/explanation/threat-model.md) and [decisions](docs/adr/)
-
-## Privacy
-
-_Keep this section if the project touches personal data; otherwise delete it. State plainly
-what is stored, where, and what leaves the machine (ideally: nothing)._
-
-- Everything stays on your machine. No accounts, no telemetry, no network calls except
-  the ones you configure.
-- Nothing personal ever belongs in this repository. The pre-commit hook
-  `guard-no-private-data` refuses anything under `data/` or `secrets/`, databases
-  (`*.db`) and credential files.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, branch and commit
-conventions, and the policy on AI-assisted contributions. For security issues, read
-[SECURITY.md](SECURITY.md) and use private vulnerability reporting instead of a public issue.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for conventions. Changes
+to prompts or workspace files are made in `template/`; keep it in sync as described in
+[update-the-kit](docs/how-to/update-the-kit.md).
 
 ## License
 

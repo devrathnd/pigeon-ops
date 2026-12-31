@@ -1,0 +1,10 @@
+{
+  "mailbox": "__MAILBOX__",
+  "covers_until": "2026-01-01T00:00:00+00:00",
+  "last_run_at": "2026-01-01T00:00:00+00:00",
+  "last_run_kind": "seed",
+  "same_day_rerun": "update the existing day file in place, never duplicate",
+  "recent_threads": {},
+  "thread_links": {},
+  "email_draft": {}
+}

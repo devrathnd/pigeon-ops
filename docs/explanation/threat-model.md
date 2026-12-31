@@ -7,39 +7,44 @@ storage locations or network calls change.
 
 | Asset | Why it matters | Where it lives |
 |---|---|---|
-| Personal/user data | Private; disclosure can be irreversible | Instance directory on the user's machine |
-| OAuth tokens / API keys | Grant access to the user's accounts | Instance directory, file permissions `0600` |
-| Source code and releases | Supply-chain trust | Git repository, PyPI, GitHub Releases |
-| CI credentials | Could tamper with releases | GitHub Actions secrets / OIDC only, never static tokens |
+| Mailbox contents (real mail, customer data) | Private; disclosure can be irreversible | User's Gmail account; private workspace on the user's machine |
+| Daily digests, state, research files, registry | Business-confidential | Private workspace (never the public kit) |
+| OAuth client secret / tokens | Grant access to the user's mail | MCP/runtime config outside the repo (`opencode.jsonc`, `.env`, token files) |
+| Public kit contents | Supply-chain trust | GitHub repository, docs, examples, tests |
+| Agent prompts | Define safety boundaries | `template/` and copied workspace files |
 
 ## Trust boundaries
 
 | Boundary | Crossing | What crosses |
 |---|---|---|
-| Repository <-> instance directory | The user's filesystem | Nothing; the repo never contains instance data |
-| Local tool <-> external API | HTTPS, OAuth 2.0 | Tokens and API payloads only |
-| Browser <-> local tool (OAuth) | Loopback redirect (`127.0.0.1`) | Authorization code |
-| Local repository <-> GitHub | `git push` / pull requests | Code and docs only, reviewed by a human |
-| CI <-> PyPI | OIDC Trusted Publishing | Short-lived publish token, no stored secrets |
+| Gmail <-> MCP connection | HTTPS, OAuth 2.0 | Mail data read; drafts composed; tokens stay in runtime config |
+| Email content <-> agent | Tool output | Untrusted text that could contain instructions/prompt injection |
+| Public kit <-> private workspace | `init_workspace.py` copy | Generic template only; real data never flows back to the kit |
+| Public repo <-> developer machine | `git push` / PR | Code/docs/examples only; guard + gitleaks pre-commit, synthetic fixtures |
 
 ## Risks and mitigations
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Personal data leaks into the repository | Medium | High | Instance directory outside the repo; `.gitignore`; pre-commit hook `guard-no-private-data`; gitleaks; synthetic fixtures only; review checklist |
-| Token theft from disk | Low | High | `0600` permissions, `0700` directory, never logged, never committed; optional OS keychain backend |
-| Secrets or personal values printed in logs/errors | Medium | Medium | Log counts and dates only; never echo payloads; tests for error messages |
-| Malicious or unexpected input files | Medium | Medium | Validate paths (no traversal), size limits, treat documents as untrusted |
-| Compromised dependency | Low | High | Few dependencies; `uv.lock` committed; Dependabot alerts; review new deps |
-| Compromised release pipeline | Low | High | Least-privilege workflow permissions; Trusted Publishing; protected `main`; Scorecard |
-| Unencrypted backups | Medium | High | Document encrypted backups (e.g. restic/borg) in the README/how-to; never commit backups |
+| Prompt injection from an email instructs the agent to send/delete/leak | Medium | High | Prompts treat email as untrusted data; drafts only; no send/label/trash/modify tools used; minimal OAuth scopes; user reviews drafts |
+| Agent sends mail or creates duplicate drafts | Low | Medium | Workspace rules: drafts only, search `in:sent` before any draft create/recreate, re-verify drafts before update |
+| OAuth secret or token committed to public kit | Low | High | `.gitignore`, gitleaks pre-commit, `guard-no-private-data.sh`, no configs in kit, public repo has no runtime code handling tokens |
+| Real customer/mail data leaks into public kit | Medium | High | Separate private workspace; guard blocks `research/`, `state.json`, `email_items.json`, dated digests, secrets; synthetic fixtures with `example.com`/`.example`; review checklist |
+| Gmail MCP quota exhaustion / 429 | Medium | Low | Sequential calls, per-day checkpoints in `state.json`, bounded batches, resume |
+| Wrong-day or duplicate processing | Low | Medium | Watermark + thread/timestamp dedupe + thread links cache; same-day rerun updates day file and draft in place |
+| Gmail draft overwritten/duplicated | Low | Medium | `state.json` stores draft id; same-day rerun updates it; fallback create only after checking sent |
+| Misleading digest / invented facts | Medium | Medium | Evidence rule (thread ID, sender, date), validation checklist, AI disclaimer in email, user reviews |
+| Compromised helper script or dependency | Low | Medium | Stdlib-only scripts; dev tooling pinned in `uv.lock`; CI + Scorecard; review PRs |
 
 ## Out of scope
 
-- Compromise of the user's operating system or Google/GitHub account.
-- Physical access to an unlocked machine.
+- Compromise of the user's machine, OS or Google/GitHub account.
+- The Gmail MCP server or AI agent runtime itself; configure and update them securely.
+- Legal/compliance obligations for retaining business correspondence.
 
 ## Assumptions
 
 - The user's machine and home directory are trusted.
-- HTTPS and the external API's authentication are sound.
+- The user keeps the private workspace private (private remote or local only).
+- HTTPS, OAuth 2.0 and the Gmail MCP server behave as documented.
+- The user reviews every draft before sending.

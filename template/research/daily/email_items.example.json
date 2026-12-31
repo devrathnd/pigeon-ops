@@ -1,0 +1,16 @@
+{
+  "schema": "digest-items-v1",
+  "note": "Used only to mark NEW / UPDATED pills in the daily email. Priority is stored for context but excluded from UPDATED comparisons.",
+  "rules": {
+    "new": "record id absent from the previous day's snapshot",
+    "updated": "same record id, but a counted field changed",
+    "what_counts_as_updated": {
+      "actions": ["action", "deadline"],
+      "waiting": ["waiting_for", "next_follow_up"],
+      "money": ["group", "amount", "reference", "next_action"]
+    },
+    "ignored": ["priority", "Nd age", "row order", "formatting", "(§N) suffix"],
+    "same_day_rerun": "compare against the previous calendar day; today's snapshot is staging and may be overwritten on retry"
+  },
+  "days": {}
+}

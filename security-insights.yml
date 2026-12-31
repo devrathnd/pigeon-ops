@@ -21,7 +21,7 @@ project:
     quickstart-guide: "https://github.com/devrathnd/pigeon-ops/blob/main/docs/tutorial.md"
     code-of-conduct: "https://github.com/devrathnd/pigeon-ops/blob/main/CODE_OF_CONDUCT.md"
     ai-contribution-policy: "https://github.com/devrathnd/pigeon-ops/blob/main/CONTRIBUTING.md#policy-on-ai-assisted-contributions"
-    release-process: "https://github.com/devrathnd/pigeon-ops/blob/main/docs/how-to/release.md"
+    release-process: "https://github.com/devrathnd/pigeon-ops/blob/main/CHANGELOG.md"
   repositories:
     - name: pigeon-ops
       url: "https://github.com/devrathnd/pigeon-ops"
@@ -64,12 +64,10 @@ repository:
     expression: Apache-2.0
   release:
     changelog: "https://github.com/devrathnd/pigeon-ops/blob/main/CHANGELOG.md"
-    automated-pipeline: true
+    automated-pipeline: false
     distribution-points:
-      - uri: "https://github.com/devrathnd/pigeon-ops/releases"
-        comment: GitHub releases
-      - uri: "pkg:pypi/pigeon-ops"
-        comment: PyPI package (once published)
+      - uri: "https://github.com/devrathnd/pigeon-ops"
+        comment: Source repository (the kit is copied, not published as a package)
   security:
     assessments:
       self:

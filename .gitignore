@@ -13,7 +13,9 @@ venv/
 coverage.xml
 htmlcov/
 
-# Secrets — never commit
+# Secrets & local config — never commit
+opencode.jsonc
+.obsidian/
 .env
 .env.*
 secrets/

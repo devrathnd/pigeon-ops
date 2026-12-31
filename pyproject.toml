@@ -7,19 +7,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "Devrath N D", email = "devrathnd@users.noreply.github.com" }]
-keywords = ["pigeon-ops"]
-classifiers = [
-  "Development Status :: 3 - Alpha",
-  "Environment :: Console",
-  "Intended Audience :: End Users/Desktop",
-  "Operating System :: OS Independent",
-  "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.11",
-  "Programming Language :: Python :: 3.12",
-  "Programming Language :: Python :: 3.13",
-  "Programming Language :: Python :: 3.14",
-  "Topic :: Utilities",
-]
+keywords = ["inbox", "email", "ai-agent", "markdown", "daily-digest", "gmail-mcp"]
 dependencies = []
 
 [project.urls]
@@ -28,9 +16,6 @@ Repository = "https://github.com/devrathnd/pigeon-ops"
 Issues = "https://github.com/devrathnd/pigeon-ops/issues"
 Changelog = "https://github.com/devrathnd/pigeon-ops/blob/main/CHANGELOG.md"
 Security = "https://github.com/devrathnd/pigeon-ops/security/policy"
-
-[project.scripts]
-pigeon-ops = "pigeon_ops.cli:main"
 
 [dependency-groups]
 dev = [
@@ -41,14 +26,14 @@ dev = [
   "ruff>=0.9",
 ]
 
-[build-system]
-requires = ["uv_build>=0.8,<1"]
-build-backend = "uv_build"
+# This repository distributes a workspace template + stdlib helper scripts, not a package.
+[tool.uv]
+package = false
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["src", "tests"]
+src = ["scripts", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4"]
@@ -56,7 +41,7 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-files = ["src"]
+files = ["scripts", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,15 @@
+# Secrets & local config — never commit
+opencode.jsonc
+.env
+.env.*
+secrets/
+*credential*.json
+*client_secret*.json
+*token*.json
+
+# Editors / OS
+.obsidian/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

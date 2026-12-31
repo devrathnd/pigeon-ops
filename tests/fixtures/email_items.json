@@ -1,0 +1,32 @@
+{
+  "schema": "digest-items-v1",
+  "days": {
+    "2026-01-14": {
+      "actions": [
+        {"id": "act:a", "customer": "Contoso Tools", "priority": "High", "action": "Send quote", "deadline": "PENDING"},
+        {"id": "act:b", "customer": "Acme Industrial", "priority": "Normal", "action": "Acknowledge PO", "deadline": "UPCOMING — 20 Jan 2026"},
+        {"id": "act:gone", "customer": "Old Co", "priority": "Normal", "action": "Close file", "deadline": "PENDING"}
+      ],
+      "waiting": [
+        {"id": "wait:a", "customer": "Fabrikam Steel", "waiting_for": "PO confirmation", "next_follow_up": "18 Jan 2026"}
+      ],
+      "money": [
+        {"id": "money:a", "customer": "Fabrikam Steel", "group": "Received", "amount": "$1,120", "reference": "INV-1", "next_action": "Dispatch"}
+      ]
+    },
+    "2026-01-15": {
+      "actions": [
+        {"id": "act:a", "customer": "Contoso Tools", "priority": "Critical", "action": "Send revised quote", "deadline": "DUE SOON — 16 Jan 2026"},
+        {"id": "act:b", "customer": "Acme Industrial", "priority": "High", "action": "Acknowledge PO", "deadline": "UPCOMING — 20 Jan 2026"},
+        {"id": "act:new", "customer": "New Co", "priority": "Normal", "action": "Reply to enquiry", "deadline": "PENDING"}
+      ],
+      "waiting": [
+        {"id": "wait:a", "customer": "Fabrikam Steel", "waiting_for": "PO confirmation", "next_follow_up": "19 Jan 2026"}
+      ],
+      "money": [
+        {"id": "money:a", "customer": "Fabrikam Steel", "group": "Received", "amount": "$1,120", "reference": "INV-1", "next_action": "Dispatch (§4)"},
+        {"id": "money:new", "customer": "Contoso Tools", "group": "Expected", "amount": "$4,250", "reference": "Q-45", "next_action": "Confirm PO"}
+      ]
+    }
+  }
+}

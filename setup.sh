@@ -42,4 +42,4 @@ else
   echo "Not a git repository — skipping pre-commit hook installation."
 fi
 
-echo "Ready. Try:  uv run pigeon-ops --help    |    uv run pytest"
+echo "Ready. Try:  uv run pytest    |    python3 scripts/init_workspace.py --help"

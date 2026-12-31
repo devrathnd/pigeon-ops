@@ -9,6 +9,17 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Project scaffold: packaging, CLI skeleton, tests, CI, documentation and governance files.
+- Workspace template: generic daily digest prompt, email format (five sections + change
+  pills + roll-off), research sub-agent prompts, research file starters, state and
+  snapshot examples.
+- Helpers: `init_workspace.py` (placeholder-filling workspace stamper with `--help`),
+  `digest_marks.py` (NEW/UPDATED snapshot diff), `research_todos.py` (idempotent todo
+  collector).
+- Docs: tutorial, how-to guides (Gmail MCP, automation, customisation, privacy, keeping
+  the kit updated), reference, architecture, threat model, prior art and ADR.
+- Synthetic examples and pytest suite; pre-commit guard + gitleaks; CI and Scorecard
+  workflows.
+- Project scaffold from the `oss-python` template, reshaped for a prompt/workspace kit
+  (dev tooling only, no published package).
 
 [Unreleased]: https://github.com/devrathnd/pigeon-ops/compare/HEAD

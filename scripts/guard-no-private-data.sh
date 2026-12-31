@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Pre-commit guard: refuse to commit anything that looks like private data.
 # Wired up by .pre-commit-config.yaml (local hook "guard-no-private-data").
-# Adjust FORBIDDEN / ALLOW to your project's layout; keep them in sync with .gitignore.
+# The public kit must never contain real workspace data, secrets or generated digests.
+# Keep FORBIDDEN in sync with .gitignore.
 set -euo pipefail
 
-# Regex (bash ERE) matched against the staged path. Anything matching is refused.
-FORBIDDEN='(^|/)(data|secrets|\.env)(/|$)|\.(db|sqlite|sqlite3)$|(^|/)(credentials|client_secret)[^/]*\.json$|(^|/)[^/]*token[^/]*\.json$'
-# Paths that are allowed to contain synthetic fixtures.
-ALLOW='(^|/)(tests/fixtures|docs/examples)/'
+# Secret/credential paths anywhere, plus private workspace data outside template/.
+FORBIDDEN='(^|/)(\.env|opencode\.jsonc)(\.|$)|(^|/)(data|secrets|credentials)(/|$)|(^|/)\.obsidian(/|$)|\.(db|sqlite|sqlite3)$|(^|/)(client_secret|credentials)[^/]*\.json$|(^|/)[^/]*token[^/]*\.json$|^research/|^consulting/|^template/research/daily/(state\.json|email_items\.json)$|^template/research/daily/research-brief-|^template/research/daily/20[0-9]{2}-[0-9]{2}-[0-9]{2}'
+# Synthetic fixtures and examples are allowed.
+ALLOW='^(tests/fixtures|docs/examples|examples)/'
 
 status=0
 while IFS= read -r f; do
@@ -15,7 +16,7 @@ while IFS= read -r f; do
   if [[ "$f" =~ $ALLOW ]]; then continue; fi
   if [[ "$f" =~ $FORBIDDEN ]]; then
     echo "guard-no-private-data: refusing '$f' — looks like private data."
-    echo "  If this is a synthetic file, move it under tests/fixtures/ or docs/examples/,"
+    echo "  If this is a synthetic file, move it under tests/fixtures/ or examples/,"
     echo "  or edit scripts/guard-no-private-data.sh."
     status=1
   fi

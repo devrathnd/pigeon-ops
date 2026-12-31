@@ -1,35 +1,76 @@
 # Architecture
 
-_Explain how the project is put together: the main components, how data flows between
-them, and the constraints that shape the design. Keep it short and update it when the
-structure changes. Below is the starting point from the scaffold._
+PigeonOps is a **workspace kit**, not an application. The kit holds a generic template and
+two stdlib helpers; a user stamps a private workspace; their own AI agent runs the prompts
+with a Gmail MCP connection. There is no server, database, daemon or package to install.
 
-## Shape of the code
+## Components
 
 ```text
-src/pigeon_ops/
-  __init__.py   package metadata (__version__ from installed package metadata)
-  cli.py        argparse entry point: build_parser() -> run() -> main()
-  __main__.py   python -m pigeon_ops
-tests/          pytest suite, synthetic fixtures only, no network
-docs/           Diátaxis docs + ADRs
-scripts/        developer scripts (pre-commit private-data guard)
+pigeon-ops (public kit)
+├── template/                 copied to a private workspace by init_workspace.py
+│   ├── AGENTS.md             workspace rules for the agent
+│   ├── .gitignore            secrets/local config
+│   └── research/
+│       ├── products.md, demand.md, customers.md, expansion.md,
+│       ├── prospects.md, outreach.md, queries.md
+│       ├── customer-registry.csv
+│       └── daily/
+│           ├── PROMPT.md     daily digest + email format (single source of truth)
+│           ├── RESEARCH-PROMPT.md, RESEARCH-CONTROL.md, README.md
+│           ├── lessons.md, research-queue.md, research-todos.md
+│           └── state.example.json, email_items.example.json
+├── scripts/
+│   ├── init_workspace.py     template -> private workspace, fills placeholders
+│   ├── digest_marks.py       NEW/UPDATED diff of email_items.json
+│   ├── research_todos.py     research briefs -> research-todos.md
+│   └── guard-no-private-data.sh
+├── docs/  examples/  tests/
 ```
+
+A private workspace: `research/` (data + prompts) and `scripts/` (the two helpers). All
+state is plain JSON/Markdown in the workspace; nothing leaves the machine except the
+agent's Gmail MCP calls.
+
+## Daily flow
+
+1. **Watermark** — read `state.json` (`covers_until`); process missed local calendar days
+   oldest-first.
+2. **Scan** — inbox + sent searches for each day (sequential, quota-aware), dedupe by
+   thread ID + latest message timestamp against `recent_threads`, cache `viewUrl` links.
+3. **Triage** — classify from list data; fetch bodies only for actionable threads.
+4. **Cross-reference** — product vocabulary (`products.md`) and customer registry.
+5. **Write day digest** — `research/daily/<date>.md` with executive snapshot, actions,
+   waiting, money, growth signals, evidence (thread ID/sender/date).
+6. **Growth lens** — extract product gaps, repeat demand, segments, capability gaps,
+   pricing/lead-time signals; append web questions to `research-queue.md` as `proposed`.
+7. **Checkpoint** — update `state.json` after each day so a mid-run 429/timeout is
+   recoverable.
+8. **Email draft** — `email_items.json` staging → `digest_marks.py` diff → five-section
+   `__WORKSPACE_NAME__ DAILY` HTML + plain-text draft (`BRIEF`, `ACTION REQUIRED`,
+   `WAITING FOR OTHERS`, `MONEY & ORDERS`, `WILL STOP TRACKING TOMORROW`), created in the
+   draft mailbox to `__DIGEST_TO__`. Never sent.
+9. **Research pipeline** — owner approves queue items; a fresh sub-agent follows
+   `RESEARCH-PROMPT.md`, writes `research-brief-YYYY-MM-DD.md`; main session merges into
+   research files and runs `research_todos.py`.
 
 ## Design rules
 
-- **CLI first.** `main(argv) -> int` returns an exit code, so the whole tool is testable
-  without spawning processes. Output goes to a stream passed in, which makes the JSON and
-  quiet modes easy to test.
-- **Small, pure functions** for the logic; I/O at the edges. Anything touching the
-  network, the clock, the filesystem or credentials is a thin wrapper around a pure core.
-- **Data stays outside the repository.** The instance directory (configuration, tokens,
-  downloads, databases, documents) lives in a user directory; the repository contains
-  only code. See [threat-model.md](threat-model.md).
-- **Configuration is data.** Prefer explicit config files over hidden environment
-  state; allow one environment variable to relocate the whole instance directory.
+- **Files are the interface.** All state and knowledge are Markdown/JSON/CSV so they are
+  diffable, portable and owned by the user.
+- **Agent runtime agnostic.** Prompts describe behaviour and file formats, not a specific
+  runtime's internals; optional conveniences (tabs/sub-agents) are described generically.
+- **Helpers stay tiny and stdlib-only.** Two scripts parse JSON/Markdown; no dependencies
+  to install in a workspace.
+- **Auditability.** Every digest item carries evidence; change pills come from a stable
+  snapshot; state changes are checkpointed per day.
+- **Two lenses.** Operations (what happened / what to do) and growth (what the mail
+  reveals about demand and opportunity) every run.
+- **Human in the loop.** Drafts only, suggest-only research edits, explicit approval for
+  web research.
+- **Public kit vs private data.** `template/` is generic; users instantiate a private
+  workspace; the kit's guard/tests keep real data out.
 
 ## Decisions
 
-Every structural choice worth remembering is recorded as an ADR in [../adr/](../adr/):
-- [0001 — use uv and the src layout](../adr/0001-use-uv-and-src-layout.md)
+- [0001 — name and positioning](../adr/0001-positioning-and-name.md)

@@ -15,31 +15,28 @@ Do these once, right after the repository is created and pushed:
    points reporters there).
 5. **Dependabot alerts** and automated security updates: Settings → Code security.
 6. **Discussions**: enable them (CONTRIBUTING.md points questions there).
-7. **PyPI Trusted Publishing**: on PyPI, add a trusted publisher for the project with
-   owner `devrathnd`, repository `pigeon-ops`, workflow `release.yml`,
-   environment `pypi`; then create the `pypi` environment in the GitHub repository
-   settings. No API tokens are stored anywhere.
-8. **Name check**: confirm the distribution name `pigeon-ops` is still free on PyPI
-   before the first release. If it is taken, change `[project].name` in `pyproject.toml`
-   and the `pigeon-ops`-based references in README/CONTRIBUTING.
+7. **No package publishing**: this repo is a prompt/workspace kit, not published to PyPI or
+   npm. `pyproject.toml` is dev tooling only; there is no release workflow to configure.
 
 ## 2. Review policy
 
 - Every change arrives through a pull request and needs a green CI run.
 - Keep pull requests small and focused; one logical change each.
-- Check that no personal data, real exports or credentials sneak in (the pre-commit guard
-  catches the obvious cases, not all of them).
+- Check that no personal data, real emails/customers, thread IDs, exports or credentials
+  sneak in (the pre-commit guard catches the obvious path cases; review the diff — it does
+  not catch real names inside prompt examples).
+- Template/prompt changes: verify placeholders are declared in `scripts/init_workspace.py`
+  and rendered correctly (`python3 scripts/init_workspace.py /tmp/ws ...`).
 - For AI-assisted pull requests, the template asks for the tool, model and what it did.
   The author must be able to explain every line; reject otherwise.
 
 ## 3. Dependencies
 
-- Dependabot opens weekly pull requests for Python packages and GitHub Actions.
-- Merge security updates promptly; group routine dev-dependency bumps.
-- New runtime dependencies need a justification in the pull request; prefer the standard
-  library.
-- `uv.lock` is committed and is the single source of reproducible installs. Never edit it
-  by hand; run `uv lock` / `just install`.
+- Runtime helpers copied into workspaces (`digest_marks.py`, `research_todos.py`,
+  `init_workspace.py`) must stay **stdlib-only** on Python 3.11+.
+- Dev dependencies (pytest, ruff, mypy, pre-commit) live in `[dependency-groups].dev`;
+  `uv.lock` is committed. Dependabot opens weekly PRs.
+- Justify any new dev dependency in the PR.
 
 ## 4. Conventions
 
@@ -48,10 +45,20 @@ Do these once, right after the repository is created and pushed:
 - Changelog: add an entry under `[Unreleased]` in `CHANGELOG.md` for every user-visible
   change, using [Keep a Changelog](https://keepachangelog.com) categories.
 - Decisions: add an ADR in `docs/adr/` (copy `template.md`) for anything that changes the
-  architecture, data format or a public interface.
-- Security posture: keep `security-insights.yml` current (owners, tools, contact).
+  workspace structure, file formats or public behaviour.
+- Security posture: keep `security-insights.yml` current (owners, links, contact).
 
-## 5. Auditing a repository against the standard files
+## 5. Keeping the template and workspaces in sync
+
+- `template/` is the canonical generic source. Port generic changes there; never copy real
+  workspace data. See [update-the-kit](update-the-kit.md).
+- Run the sanitization pass before pushing prompt/template changes:
+  - search tracked files for your private identifiers (company, people, domains,
+    addresses, thread IDs);
+  - confirm `tests/test_init_workspace.py` passes and all placeholders are filled;
+  - `uv run pre-commit run --all-files` (guard + gitleaks).
+
+## 6. Auditing a repository against the scaffold standard
 
 If you have the dotfiles scaffold installed, run:
 
@@ -60,3 +67,5 @@ new-project audit .
 ```
 
 It lists any missing standard files (LICENSE, SECURITY.md, issue forms, workflows, ...).
+This repo intentionally removes `src/` and the release workflow because it ships a
+template + scripts rather than a published package.
